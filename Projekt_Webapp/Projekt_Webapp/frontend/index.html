@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Napelem Rendszer Támogató Alkalmazás</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Napelem Rendszer Támogató Alkalmazás</h1>
+        <nav>
+            <ul>
+                <li><a href="#login">Bejelentkezés</a></li>
+                <li><a href="#dashboard">Vezérlőpult</a></li>
+                <li><a href="#projects">Projektek</a></li>
+                <li><a href="#customers">Ügyfelek</a></li>
+                <li><a href="#inventory">Készlet</a></li>
+                <li><a href="#components">Alkatrészek</a></li>
+                <li><a href="#purchases">Beszerzések</a></li>
+                <li><a href="#users">Felhasználók</a></li>
+                <li><a href="#logout" id="logout-link">Kijelentkezés</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="login" class="active">
+            <h2>Bejelentkezés</h2>
+            <form id="login-form">
+                <label for="username">Felhasználónév:</label>
+                <input type="text" id="username" name="username" required>
+                <label for="password">Jelszó:</label>
+                <input type="password" id="password" name="password" required>
+                <button type="submit">Bejelentkezés</button>
+            </form>
+        </section>
+
+        <section id="dashboard" style="display:none;">
+            <h2>Vezérlőpult</h2>
+            <p>Üdvözöljük a napelem rendszer támogató alkalmazásban!</p>
+            <div id="dashboard-stats" class="stats-container">
+                <div class="stat-box">
+                    <h3>Aktív Projektek</h3>
+                    <p id="stat-active-projects">0</p>
+                </div>
+                <div class="stat-box">
+                    <h3>Alacsony Készlet</h3>
+                    <p id="stat-low-stock">0</p>
+                </div>
+                <div class="stat-box">
+                    <h3>Összes Ügyfél</h3>
+                    <p id="stat-total-customers">0</p>
+                </div>
+            </div>
+            <!-- Tartalom a szerepkörök szerint -->
+        </section>
+
+        <section id="projects" style="display:none;">
+            <h2>Projektek</h2>
+            <button id="load-projects">Projektek betöltése</button>
+            <div id="project-list"></div>
+            <!-- Projektlista és kezelés -->
+        </section>
+
+        <section id="customers" style="display:none;">
+            <h2>Ügyfelek</h2>
+            <button id="load-customers">Ügyfelek betöltése</button>
+            <div id="customer-list"></div>
+
+            <h3>Új ügyfél létrehozása</h3>
+            <form id="create-customer-form">
+                <label for="new-customer-name">Név:</label>
+                <input type="text" id="new-customer-name" name="name" required>
+                <label for="new-customer-email">Email:</label>
+                <input type="email" id="new-customer-email" name="email">
+                <label for="new-customer-phone">Telefon:</label>
+                <input type="text" id="new-customer-phone" name="phone">
+                <label for="new-customer-address">Cím:</label>
+                <textarea id="new-customer-address" name="address"></textarea>
+                <button type="submit">Ügyfél létrehozása</button>
+            </form>
+        </section>
+
+        <section id="inventory" style="display:none;">
+            <h2>Készlet</h2>
+            <div>
+                <input type="text" id="inventory-search-input" placeholder="Keresés alkatrész név alapján...">
+                <button id="inventory-search-btn">Keresés</button>
+            </div>
+            <button id="load-inventory">Készlet betöltése</button>
+            <div id="inventory-list"></div>
+
+            <h3>Új készlet elem létrehozása</h3>
+            <form id="create-inventory-form">
+                <label for="new-inventory-component">Alkatrész ID:</label>
+                <input type="number" id="new-inventory-component" name="component_id" required>
+                <label for="new-inventory-quantity">Mennyiség:</label>
+                <input type="number" id="new-inventory-quantity" name="quantity" required>
+                <label for="new-inventory-shelf">Polc ID:</label>
+                <input type="number" id="new-inventory-shelf" name="shelf_id" required>
+                <button type="submit">Készlet elem létrehozása</button>
+            </form>
+            <!-- Készletlista és kezelés -->
+        </section>
+
+        <section id="components" style="display:none;">
+            <h2>Alkatrészek</h2>
+            <button id="load-components">Alkatrészek betöltése</button>
+            <div id="component-list"></div>
+
+            <h3>Új alkatrész létrehozása</h3>
+            <form id="create-component-form">
+                <label for="new-component-name">Név:</label>
+                <input type="text" id="new-component-name" name="name" required>
+                <label for="new-component-category">Kategória ID:</label>
+                <input type="number" id="new-component-category" name="category_id">
+                <label for="new-component-price">Egységár:</label>
+                <input type="number" step="0.01" id="new-component-price" name="unit_price">
+                <label for="new-component-max">Max / polc:</label>
+                <input type="number" id="new-component-max" name="max_per_shelf" required>
+                <button type="submit">Alkatrész létrehozása</button>
+            </form>
+        </section>
+
+        <section id="purchases" style="display:none;">
+            <h2>Beszerzések</h2>
+            <button id="load-purchases">Beszerzések betöltése</button>
+            <div id="purchase-list"></div>
+
+            <h3>Új beszerzés rögzítése</h3>
+            <form id="create-purchase-form">
+                <label for="new-purchase-component">Alkatrész ID:</label>
+                <input type="number" id="new-purchase-component" name="component_id" required>
+                <label for="new-purchase-quantity">Rendelt mennyiség:</label>
+                <input type="number" id="new-purchase-quantity" name="quantity_ordered" required>
+                <label for="new-purchase-price">Egységár:</label>
+                <input type="number" step="0.01" id="new-purchase-price" name="unit_price">
+                <button type="submit">Beszerzés rögzítése</button>
+            </form>
+        </section>
+
+        <section id="users" style="display:none;">
+            <h2>Felhasználók Kezelése</h2>
+            <button id="load-users">Felhasználók betöltése</button>
+            <div id="user-list"></div>
+
+            <h3>Új felhasználó létrehozása</h3>
+            <form id="create-user-form">
+                <label for="new-username">Felhasználónév:</label>
+                <input type="text" id="new-username" name="username" required>
+                <label for="new-password">Jelszó:</label>
+                <input type="password" id="new-password" name="password" required>
+                <label for="new-role">Szerepkör:</label>
+                <select id="new-role" name="role" required>
+                    <option value="admin">Admin</option>
+                    <option value="ügyfél">Ügyfél</option>
+                    <option value="raktáros">Raktáros</option>
+                    <option value="szakember">Szakember</option>
+                </select>
+                <label for="new-full_name">Teljes név:</label>
+                <input type="text" id="new-full_name" name="full_name">
+                <label for="new-email">Email:</label>
+                <input type="email" id="new-email" name="email">
+                <button type="submit">Felhasználó létrehozása</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Napelem Rendszer Támogató Alkalmazás</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

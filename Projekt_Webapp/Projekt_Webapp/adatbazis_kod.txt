@@ -1,0 +1,112 @@
+CREATE TABLE Users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'ügyfél', 'raktáros', 'szakember') NOT NULL,
+    full_name VARCHAR(100),
+    email VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE Customers (
+    customer_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100),
+    phone VARCHAR(20),
+    address TEXT,
+    created_by INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (created_by) REFERENCES Users(user_id)
+);
+
+CREATE TABLE Projects (
+    project_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT,
+    specialist_id INT,
+    location VARCHAR(255),
+    description TEXT,
+    status ENUM('New', 'Draft', 'Wait', 'Scheduled', 'InProgress', 'Completed', 'Failed') DEFAULT 'New',
+    estimated_hours DECIMAL(5,2),
+    total_cost DECIMAL(10,2),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES Customers(customer_id),
+    FOREIGN KEY (specialist_id) REFERENCES Users(user_id)
+);
+
+CREATE TABLE ProjectStatusLog (
+    log_id INT AUTO_INCREMENT PRIMARY KEY,
+    project_id INT,
+    status ENUM('New', 'Draft', 'Wait', 'Scheduled', 'InProgress', 'Completed', 'Failed') NOT NULL,
+    changed_by INT,
+    changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    notes TEXT,
+    FOREIGN KEY (project_id) REFERENCES Projects(project_id),
+    FOREIGN KEY (changed_by) REFERENCES Users(user_id)
+);
+
+
+CREATE TABLE Categories (
+    category_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT
+);
+
+CREATE TABLE Components (
+    component_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    category_id INT,
+    unit_price DECIMAL(10,2),
+    max_per_shelf INT NOT NULL, -- maximum mennyiség egy rekeszben
+    FOREIGN KEY (category_id) REFERENCES Categories(category_id)
+);
+
+CREATE TABLE Shelves (
+    shelf_id INT AUTO_INCREMENT PRIMARY KEY,
+    shelf_code VARCHAR(20) UNIQUE NOT NULL, -- pl. "A-01-02" = sor-oszlop-szint
+    row INT NOT NULL,
+    col INT NOT NULL,
+    level INT NOT NULL
+);
+
+CREATE TABLE Inventory (
+    inventory_id INT AUTO_INCREMENT PRIMARY KEY,
+    component_id INT,
+    shelf_id INT,
+    quantity INT NOT NULL,
+    FOREIGN KEY (component_id) REFERENCES Components(component_id),
+    FOREIGN KEY (shelf_id) REFERENCES Shelves(shelf_id),
+    UNIQUE KEY (component_id, shelf_id) -- egy rekeszben csak egyfajta alkatrész
+);
+
+CREATE TABLE ProjectComponents (
+    project_component_id INT AUTO_INCREMENT PRIMARY KEY,
+    project_id INT,
+    component_id INT,
+    quantity_needed INT NOT NULL,
+    status ENUM('reserved', 'pending', 'released') DEFAULT 'pending',
+    FOREIGN KEY (project_id) REFERENCES Projects(project_id),
+    FOREIGN KEY (component_id) REFERENCES Components(component_id)
+);
+
+CREATE TABLE ReservedComponents (
+    reservation_id INT AUTO_INCREMENT PRIMARY KEY,
+    project_component_id INT,
+    inventory_id INT,
+    quantity_reserved INT NOT NULL,
+    reserved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    released_at TIMESTAMP NULL,
+    FOREIGN KEY (project_component_id) REFERENCES ProjectComponents(project_component_id),
+    FOREIGN KEY (inventory_id) REFERENCES Inventory(inventory_id)
+);
+
+CREATE TABLE Purchases (
+    purchase_id INT AUTO_INCREMENT PRIMARY KEY,
+    component_id INT,
+    quantity_ordered INT,
+    unit_price DECIMAL(10,2),
+    ordered_by INT,
+    ordered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    received_at TIMESTAMP NULL,
+    FOREIGN KEY (component_id) REFERENCES Components(component_id),
+    FOREIGN KEY (ordered_by) REFERENCES Users(user_id)
+);
